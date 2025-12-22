@@ -2,34 +2,139 @@
 
 {% block content %}     
    <div class='container'>
-      <h2>Real Estate Transactions</h2>
-      <h3>{{ zip_code }}</h3>
-      <br/><br/>
+      <h2>Market Insights for Zip: {{ zip_code }}</h2>
+      
+      <!-- Chart Section -->
+      <div class="row mb-5">
+          <div class="col-md-8 mx-auto">
+              <canvas id="priceChart"></canvas>
+          </div>
+      </div>
+
+      {% if not ai_enabled %}
+        <div class="alert alert-info">AI features are currently <strong>disabled</strong>. Set <code>OPENAI_API_KEY</code> to enable "Describe" functionality.</div>
+      {% endif %}
 
       {% if myData.empty %}
-         <h4>No matching entries found!</h4>
-         <br/><br/>
-         <a class="nav-link" aria-current="page" href="{{ url_for('index') }}">Home</a>
-
+         <div class="alert alert-warning">No transactions found for this area.</div>
       {% else %}
-         <table width="600">
-         <thead>
+         <table class="table table-hover shadow-sm">
+         <thead class="table-dark">
             <tr>
-               {% for column in myData.columns %}
-                  <th>{{column}}</th>
-               {% endfor -%}
+               <th>Street</th><th>Beds</th><th>Baths</th><th>Price</th><th>AI Action</th>
             </tr>
          </thead>
          <tbody>
-            {% for key,value in myData.iterrows() %}
-               <tr id="row-{{key}}">
-                  {% for v in value.values %}
-                     <td>{{ v }}</td>
-                  {% endfor %}
-               </tr>
+            {% for idx, row in myData.iterrows() %}
+            <tr>
+               <td>{{ row['street'] }}</td>
+               <td>{{ row['beds'] }}</td>
+               <td>{{ row['baths'] }}</td>
+               <td>${{ "{:,}".format(row['price']) }}</td>
+               <td>
+                  {% if ai_enabled %}
+                  <button class="btn btn-sm btn-outline-primary describe-btn" 
+                          data-street={{ row.street|tojson }} data-beds={{ row.beds|tojson }} data-baths={{ row.baths|tojson }} data-sq={{ row.sq__ft|tojson }} data-price={{ row.price|tojson }} data-city={{ row.city|tojson }}>
+                      ✨ Describe
+                  </button>
+                  {% else %}
+                    <button class="btn btn-sm btn-outline-secondary" disabled title="AI not configured">AI disabled</button>
+                  {% endif %}
+               </td>
+            </tr>
             {% endfor %}
          </tbody>
          </table>
       {% endif %}
    </div>
+
+   <!-- Modal for AI Description -->
+   <div class="modal fade" id="aiModal" tabindex="-1">
+     <div class="modal-dialog">
+       <div class="modal-content">
+         <div class="modal-header">
+           <h5 class="modal-title">AI Generated Listing</h5>
+           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+         </div>
+         <div class="modal-body">
+           <div id="aiSpinner" class="text-center my-3" style="display:none;">
+             <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+           </div>
+           <div id="aiContent">Loading...</div>
+         </div>
+         <div class="modal-footer">
+           <button id="copyDesc" class="btn btn-outline-secondary" style="display:none;">Copy</button>
+           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+         </div>
+       </div>
+     </div>
+   </div>
+
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <script>
+    // Render Chart
+    const ctx = document.getElementById('priceChart') && document.getElementById('priceChart').getContext('2d');
+    if (ctx) {
+      new Chart(ctx, {
+          type: 'bar',
+          data: {
+              labels: {{ chart_labels|safe }},
+              datasets: [{
+                  label: 'Avg Price by Bedroom Count',
+                  data: {{ chart_values|safe }},
+                  backgroundColor: '#6080bf'
+              }]
+          }
+      });
+    }
+
+    // AI Description Fetch (enhanced with spinner + copy)
+    function setLoading(on) {
+      document.getElementById('aiSpinner').style.display = on ? 'block' : 'none';
+      document.getElementById('aiContent').style.display = on ? 'none' : 'block';
+      document.getElementById('copyDesc').style.display = 'none';
+    }
+
+    function handleResponse(text) {
+      document.getElementById('aiContent').innerText = text;
+      document.getElementById('copyDesc').style.display = 'inline-block';
+      document.getElementById('copyDesc').onclick = () => navigator.clipboard.writeText(text);
+    }
+
+    document.querySelectorAll('.describe-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const modal = new bootstrap.Modal(document.getElementById('aiModal'));
+        const street = btn.dataset.street;
+        const beds = btn.dataset.beds;
+        const baths = btn.dataset.baths;
+        const sqft = btn.dataset.sq;
+        const price = btn.dataset.price;
+        const city = btn.dataset.city;
+
+        document.getElementById('aiContent').innerText = '';
+        setLoading(true);
+        modal.show();
+
+        fetch('/ai-description', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({street, beds, baths, sq__ft: sqft, price, city})
+        })
+        .then(res => res.json())
+        .then(data => {
+            setLoading(false);
+            if (data.description) {
+                handleResponse(data.description);
+            } else if (data.error) {
+                handleResponse('Error: ' + data.error);
+            } else {
+                handleResponse('Unexpected response');
+            }
+        }).catch(err => {
+            setLoading(false);
+            handleResponse('Network error: ' + err);
+        });
+      });
+    });
+   </script>
 {% endblock %}

@@ -1,22 +1,70 @@
 {% extends 'base.html' %}
 
 {% block content %}     
-    <div class="container">
-       <h2>Right-On Home Page</h2>
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="container hero-inner text-center text-white">
+      <h1 class="hero-title">Find Sacramento Home Prices Instantly</h1>
+      <p class="lead hero-sub">Realtors, enter a valid Sacramento Zip Code below to access historical sales, square footage, and property valuations.</p>
 
-       <br/><br/>
-       Realtors, enter a valid Sacramento Zip Code in the box below
-       and press the Search button. Sacramento Home Sales for the
-       selected area will display on the Reports page.
+      <form action="/reports" method="POST" class="d-flex justify-content-center align-items-center hero-form mt-4">
+        <input name="zip_code" maxlength="5" type="text" class="form-control hero-input me-3" placeholder="Enter Zip Code">
+        <button class="btn btn-primary btn-lg hero-btn" type="submit">Generate Report</button>
+      </form>
 
-       <br/><br/>
-       <form action='/reports' method='POST' class="form-zip">
-            <div class="form-group">
-                <input type="text" maxlength="5" class="form-control shadow-sm sm-white rounded" id="exampleFormControlInput1" 
-                placeholder="Zip", name="zip_code">  
-            </div>
-            <br/><br/>
-            <button type="submit" class="btn btn-secondary">Search</button>            
-       </form>
+      <div class="sample zips mt-3 text-white-50">Try: 95838 &nbsp;&nbsp; 95823 &nbsp;&nbsp; 95815 &nbsp;&nbsp; 95670</div>
     </div>
+  </section>
+
+  <section class="features container mt-5">
+    <div class="row g-4 justify-content-center align-items-stretch">
+      <div class="col-12 col-md-6 col-lg-4 d-flex">
+        <div class="feature-card w-100 text-center">
+          <div class="feature-icon" aria-hidden="true">
+            <!-- simple SVG chart icon -->
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="chart icon">
+              <rect x="3" y="10" width="3" height="11" rx="0.5" fill="white" opacity="0.9"/>
+              <rect x="9" y="6" width="3" height="15" rx="0.5" fill="white" opacity="0.9"/>
+              <rect x="15" y="2" width="3" height="19" rx="0.5" fill="white" opacity="0.9"/>
+            </svg>
+          </div>
+          <div class="feature-content">
+            <h5 class="mb-0">Live Market Data</h5>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-4 d-flex">
+        <div class="feature-card w-100 text-center">
+          <div class="feature-icon" aria-hidden="true">
+            <!-- simple SVG robot icon -->
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="robot icon">
+              <rect x="4" y="7" width="16" height="10" rx="2" fill="white" opacity="0.95"/>
+              <circle cx="8.5" cy="12" r="1.2" fill="#6f3be0"/>
+              <circle cx="15.5" cy="12" r="1.2" fill="#6f3be0"/>
+            </svg>
+          </div>
+          <div class="feature-content">
+            <h5 class="mb-0">AI Realty Tools</h5>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-4 d-flex">
+        <div class="feature-card w-100 text-center">
+          <div class="feature-icon" aria-hidden="true">
+            <!-- simple SVG pdf icon -->
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="pdf icon">
+              <path d="M6 2h7l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="white" opacity="0.95"/>
+              <path d="M13 2v6h6" fill="#6f3be0" opacity="0.24"/>
+            </svg>
+          </div>
+          <div class="feature-content">
+            <h5 class="mb-0">Detailed Reports</h5>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 {% endblock %}
